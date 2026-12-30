@@ -1,0 +1,1158 @@
+<!DOCTYPE html>
+<html lang="ms">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MySubstor OPD - Klinik Kesihatan Kupang (2026)</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    * { font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif; }
+    .tab-btn.active { background: #059669; color: #ffffff; box-shadow: 0 4px 12px rgba(5,150,105,0.22); }
+    .indent-subtab.active { background: #0f766e; color: #fff; }
+    @media print {
+      body { background: #fff !important; }
+      .no-print { display: none !important; }
+      body.printing-indent #app-header,
+      body.printing-indent #main-tabs,
+      body.printing-indent #tab-dashboard,
+      body.printing-indent #tab-inventory,
+      body.printing-indent #tab-racks,
+      body.printing-indent #tab-logs,
+      body.printing-indent #tab-users,
+      body.printing-indent #app-footer {
+        display: none !important;
+      }
+      body.printing-indent #tab-indent { display: block !important; margin: 0 !important; padding: 0 !important; }
+      body.printing-indent .print-only { display: block !important; }
+      body.printing-indent .indent-card { border: none !important; box-shadow: none !important; padding: 0 !important; }
+      body.printing-indent table { width: 100%; border-collapse: collapse; font-size: 11px; }
+      body.printing-indent th, body.printing-indent td { border: 1px solid #111827 !important; padding: 5px 7px !important; }
+      body.printing-indent input { border: none !important; background: transparent !important; padding: 0 !important; font-size: 11px; width: 100%; }
+      body.printing-indent tr.indent-row-empty { display: table-row; }
+      body.printing-indent.print-filled-only tr.indent-row-empty { display: none !important; }
+    }
+    .print-only { display: none; }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-800 min-h-screen flex flex-col">
+
+  <!-- ===================== SKRIN LOG MASUK ===================== -->
+  <div id="login-screen" class="min-h-screen flex items-center justify-center p-4 bg-gradient-to-br from-emerald-950 via-emerald-900 to-teal-900">
+    <div class="w-full max-w-md bg-white rounded-2xl shadow-2xl overflow-hidden border border-emerald-100">
+      <div class="bg-gradient-to-r from-emerald-600 to-teal-600 px-6 py-7 text-white text-center relative">
+        <button id="btn-open-config" type="button" title="Tetapan URL Web App"
+          class="absolute top-4 right-4 p-2 rounded-lg bg-white/15 hover:bg-white/25 transition">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"/>
+            <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/>
+          </svg>
+        </button>
+        <div class="w-12 h-12 mx-auto mb-3 rounded-xl bg-white/20 flex items-center justify-center">
+          <svg class="w-7 h-7 text-white" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4"/>
+          </svg>
+        </div>
+        <h1 class="text-2xl font-extrabold tracking-tight">MySubstor OPD</h1>
+        <p class="text-emerald-100 text-xs mt-1 font-medium">Klinik Kesihatan Kupang, Baling, Kedah • 2026</p>
+      </div>
+
+      <form id="login-form" class="p-6 space-y-4">
+        <div id="login-status" class="hidden text-xs rounded-xl px-3.5 py-2.5 font-medium"></div>
+
+        <div>
+          <label for="login-id" class="block text-[11px] font-bold uppercase tracking-wider text-slate-500 mb-1.5">ID Pegawai</label>
+          <input id="login-id" type="text" required autocomplete="username" placeholder="Contoh: AMOJASMI"
+            class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 bg-slate-50 focus:bg-white focus:border-emerald-500 focus:ring-2 focus:ring-emerald-100 outline-none text-sm font-semibold uppercase" />
+        </div>
+
+        <div>
+          <label for="login-pin" class="block text-[11px] font-bold uppercase tracking-wider text-slate-500 mb-1.5">PIN Keselamatan</label>
+          <input id="login-pin" type="password" required autocomplete="current-password" placeholder="••••••"
+            class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 bg-slate-50 focus:bg-white focus:border-emerald-500 focus:ring-2 focus:ring-emerald-100 outline-none text-sm font-semibold" />
+        </div>
+
+        <button id="btn-login" type="submit"
+          class="w-full py-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 active:scale-[0.99] text-white font-bold text-sm shadow-lg shadow-emerald-600/20 transition flex items-center justify-center gap-2">
+          <span id="btn-login-text">Log Masuk</span>
+        </button>
+
+        <p class="text-[11px] text-center text-slate-400 pt-1">
+          Pengesahan selamat melalui Google Sheets &amp; Apps Script
+        </p>
+      </form>
+    </div>
+  </div>
+
+  <!-- ===================== MODAL TETAPAN URL ===================== -->
+  <div id="config-modal" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white w-full max-w-md rounded-2xl shadow-2xl border border-slate-100 overflow-hidden">
+      <div class="px-5 py-4 border-b border-slate-100 flex items-center justify-between">
+        <h3 class="font-bold text-slate-800 text-sm">Tetapan URL Web App (Apps Script)</h3>
+        <button id="btn-close-config" type="button" class="text-slate-400 hover:text-slate-600 text-lg font-bold">&times;</button>
+      </div>
+      <div class="p-5 space-y-3">
+        <p class="text-xs text-slate-500">URL ini dibaca secara automatik dari <code class="bg-slate-100 px-1.5 py-0.5 rounded">config.json</code>. Anda juga boleh mengemas kininya secara manual di sini:</p>
+        <input id="config-url-input" type="url" placeholder="https://script.google.com/macros/s/.../exec"
+          class="w-full px-3 py-2.5 rounded-xl border border-slate-200 text-xs focus:border-emerald-500 outline-none" />
+        <div class="flex justify-end gap-2 pt-2">
+          <button id="btn-save-config" type="button" class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold">Simpan URL</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================== APLIKASI UTAMA ===================== -->
+  <div id="app-shell" class="hidden flex-1 flex flex-col">
+    <!-- Header -->
+    <header id="app-header" class="bg-white border-b border-slate-200 sticky top-0 z-30 no-print">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-4">
+        <div class="flex items-center gap-3">
+          <div class="w-9 h-9 rounded-xl bg-emerald-600 text-white flex items-center justify-center shadow-sm">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4"/>
+            </svg>
+          </div>
+          <div>
+            <h1 class="text-sm sm:text-base font-extrabold text-slate-900 leading-tight">MySubstor OPD</h1>
+            <p class="text-[11px] text-slate-500 font-medium">Klinik Kesihatan Kupang • PKD Baling</p>
+          </div>
+        </div>
+
+        <div class="flex items-center gap-2 sm:gap-3">
+          <div class="hidden sm:block text-right">
+            <p id="user-name-display" class="text-xs font-bold text-slate-800">-</p>
+            <p id="user-role-display" class="text-[10px] font-bold uppercase tracking-wider text-emerald-600">-</p>
+          </div>
+          <button id="btn-change-pin-open" type="button"
+            class="px-3 py-1.5 rounded-lg border border-slate-200 hover:bg-slate-50 text-xs font-semibold text-slate-600">
+            Tukar PIN
+          </button>
+          <button id="btn-logout" type="button"
+            class="px-3 py-1.5 rounded-lg bg-rose-50 hover:bg-rose-100 text-xs font-bold text-rose-600">
+            Log Keluar
+          </button>
+        </div>
+      </div>
+
+      <!-- Bar Tab Navigasi -->
+      <div id="main-tabs" class="max-w-7xl mx-auto px-4 sm:px-6 pb-3 flex items-center gap-2 overflow-x-auto no-print">
+        <button data-tab="dashboard" class="tab-btn active px-3.5 py-2 rounded-xl text-xs font-bold whitespace-nowrap transition bg-slate-100 text-slate-600 hover:bg-slate-200">Papan Pemuka</button>
+        <button data-tab="inventory" class="tab-btn px-3.5 py-2 rounded-xl text-xs font-bold whitespace-nowrap transition bg-slate-100 text-slate-600 hover:bg-slate-200">Inventori Substor</button>
+        <button data-tab="racks" class="tab-btn px-3.5 py-2 rounded-xl text-xs font-bold whitespace-nowrap transition bg-slate-100 text-slate-600 hover:bg-slate-200">Peta Rak</button>
+        <button data-tab="indent" class="tab-btn px-3.5 py-2 rounded-xl text-xs font-bold whitespace-nowrap transition bg-slate-100 text-slate-600 hover:bg-slate-200">Inden Stok (Ubat &amp; Bukan Ubat)</button>
+        <button data-tab="logs" class="tab-btn px-3.5 py-2 rounded-xl text-xs font-bold whitespace-nowrap transition bg-slate-100 text-slate-600 hover:bg-slate-200">Log Transaksi</button>
+        <button data-tab="users" id="tab-btn-users" class="tab-btn hidden px-3.5 py-2 rounded-xl text-xs font-bold whitespace-nowrap transition bg-slate-100 text-slate-600 hover:bg-slate-200">Urus Pegawai</button>
+      </div>
+    </header>
+
+    <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 py-6">
+
+      <!-- ===== TAB: PAPAN PEMUKA ===== -->
+      <section id="tab-dashboard" class="space-y-6">
+        <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
+          <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm">
+            <p class="text-[11px] font-bold uppercase tracking-wider text-slate-400">Jumlah Item</p>
+            <p id="kpi-total" class="text-2xl font-extrabold text-slate-900 mt-1">0</p>
+            <p class="text-[11px] text-emerald-600 font-semibold mt-1">Aktif dalam substor</p>
+          </div>
+          <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm">
+            <p class="text-[11px] font-bold uppercase tracking-wider text-slate-400">Stok Sihat</p>
+            <p id="kpi-healthy" class="text-2xl font-extrabold text-emerald-600 mt-1">0</p>
+            <p class="text-[11px] text-slate-500 font-medium mt-1">Mencukupi paras minimum</p>
+          </div>
+          <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm">
+            <p class="text-[11px] font-bold uppercase tracking-wider text-slate-400">Kritikal / Habis</p>
+            <p id="kpi-critical" class="text-2xl font-extrabold text-amber-600 mt-1">0</p>
+            <p class="text-[11px] text-slate-500 font-medium mt-1">Perlu inden segera</p>
+          </div>
+          <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm">
+            <p class="text-[11px] font-bold uppercase tracking-wider text-slate-400">Amaran FEFO &lt; 90 Hari</p>
+            <p id="kpi-fefo" class="text-2xl font-extrabold text-rose-600 mt-1">0</p>
+            <p class="text-[11px] text-slate-500 font-medium mt-1">Hampir tamat tempoh</p>
+          </div>
+        </div>
+
+        <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+          <div class="px-5 py-4 border-b border-slate-100 flex items-center justify-between">
+            <div>
+              <h2 class="font-bold text-slate-900 text-sm">Senarai Amaran Pantas (FEFO &lt; 90 Hari &amp; Stok Kritikal)</h2>
+              <p class="text-xs text-slate-500 mt-0.5">Klik Edit untuk mengemas kini lokasi rak, tarikh luput atau baki stok.</p>
+            </div>
+            <span id="alert-count-badge" class="px-2.5 py-1 rounded-full text-xs font-bold bg-rose-50 text-rose-600">0</span>
+          </div>
+          <div id="alert-list" class="divide-y divide-slate-100"></div>
+        </div>
+      </section>
+
+      <!-- ===== TAB: INVENTORI ===== -->
+      <section id="tab-inventory" class="hidden space-y-4">
+        <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm flex flex-wrap items-center gap-3 justify-between">
+          <div class="flex flex-wrap items-center gap-2 flex-1 min-w-[240px]">
+            <input id="inv-search" type="text" placeholder="Cari nama item, rak atau kategori..."
+              class="flex-1 min-w-[200px] px-3.5 py-2 rounded-xl border border-slate-200 text-xs focus:border-emerald-500 outline-none" />
+            <select id="inv-cat-filter" class="px-3 py-2 rounded-xl border border-slate-200 text-xs font-semibold text-slate-700">
+              <option value="ALL">Semua Kategori</option>
+              <option value="BUKAN UBAT">BUKAN UBAT</option>
+              <option value="UBAT">UBAT</option>
+            </select>
+            <select id="inv-rack-filter" class="px-3 py-2 rounded-xl border border-slate-200 text-xs font-semibold text-slate-700">
+              <option value="ALL">Semua Rak</option>
+              <option value="RB 1">RB 1</option>
+              <option value="RB 2">RB 2</option>
+              <option value="RB 3">RB 3</option>
+              <option value="RB 4">RB 4</option>
+            </select>
+          </div>
+          <div class="flex items-center gap-2">
+            <button id="btn-export-inv" type="button" class="px-3.5 py-2 rounded-xl border border-slate-200 hover:bg-slate-50 text-xs font-bold text-slate-700">Eksport CSV</button>
+            <button id="btn-open-add-item" type="button" class="px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold">+ Tambah Item Baharu</button>
+          </div>
+        </div>
+
+        <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-x-auto">
+          <table class="w-full text-left border-collapse">
+            <thead>
+              <tr class="bg-slate-50 border-b border-slate-200 text-[11px] uppercase tracking-wider text-slate-500">
+                <th class="px-4 py-3 font-bold">Item &amp; Kategori</th>
+                <th class="px-4 py-3 font-bold">Lokasi</th>
+                <th class="px-4 py-3 font-bold">Tarikh Luput</th>
+                <th class="px-4 py-3 font-bold text-center">Baki / Min</th>
+                <th class="px-4 py-3 font-bold text-center">Status</th>
+                <th class="px-4 py-3 font-bold text-right">Tindakan</th>
+              </tr>
+            </thead>
+            <tbody id="inv-tbody" class="divide-y divide-slate-100 text-xs"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- ===== TAB: PETA RAK ===== -->
+      <section id="tab-racks" class="hidden space-y-4">
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4" id="racks-grid"></div>
+      </section>
+
+      <!-- ===== TAB: INDEN STOK ===== -->
+      <section id="tab-indent" class="hidden space-y-4">
+        <!-- Header Cetakan A4 Sahaja -->
+        <div class="print-only mb-4 text-center border-b-2 border-slate-900 pb-3">
+          <h2 class="text-base font-extrabold uppercase tracking-wide">Borang Permohonan Inden Stok (OPD)</h2>
+          <p class="text-xs font-semibold">Klinik Kesihatan Kupang, PKD Baling, Kedah Darul Aman</p>
+          <p id="print-indent-subtitle" class="text-xs font-bold mt-1 uppercase">Kategori: BUKAN UBAT</p>
+          <div class="grid grid-cols-3 gap-2 text-[11px] text-left mt-3 border border-slate-800 p-2">
+            <div><strong>No. Rujukan:</strong> <span id="print-ref">-</span></div>
+            <div><strong>Tarikh:</strong> <span id="print-date">-</span></div>
+            <div><strong>Unit Pemohon:</strong> <span id="print-unit">OPD / Bilik Kecemasan</span></div>
+          </div>
+        </div>
+
+        <div class="indent-card bg-white p-5 rounded-2xl border border-slate-200 shadow-sm space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-3 no-print">
+            <div class="inline-flex bg-slate-100 p-1 rounded-xl gap-1">
+              <button type="button" data-indent-cat="BUKAN_UBAT" class="indent-subtab active px-3.5 py-1.5 rounded-lg text-xs font-bold transition">
+                Bukan Ubat (<span id="count-bukan-ubat">0</span>)
+              </button>
+              <button type="button" data-indent-cat="UBAT" class="indent-subtab px-3.5 py-1.5 rounded-lg text-xs font-bold transition text-slate-600">
+                Ubat (<span id="count-ubat">0</span>)
+              </button>
+            </div>
+
+            <div class="flex flex-wrap items-center gap-2">
+              <label class="inline-flex items-center gap-1.5 text-xs font-semibold text-slate-600 cursor-pointer">
+                <input id="indent-only-filled" type="checkbox" class="rounded text-emerald-600" />
+                Papar ada permohonan sahaja
+              </label>
+              <button id="btn-indent-clear" type="button" class="px-3 py-1.5 rounded-lg border border-slate-200 hover:bg-slate-50 text-xs font-semibold text-slate-600">Kosongkan</button>
+              <button id="btn-indent-csv" type="button" class="px-3 py-1.5 rounded-lg border border-emerald-200 bg-emerald-50 hover:bg-emerald-100 text-xs font-bold text-emerald-700">Eksport CSV</button>
+              <button id="btn-indent-print" type="button" class="px-3.5 py-1.5 rounded-lg bg-teal-700 hover:bg-teal-800 text-white text-xs font-bold">Cetak Borang A4</button>
+            </div>
+          </div>
+
+          <!-- Maklumat Borang Rasmi -->
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 no-print bg-slate-50 p-3.5 rounded-xl border border-slate-200">
+            <div>
+              <label class="block text-[10px] font-bold uppercase text-slate-500 mb-1">No. Rujukan Inden</label>
+              <input id="indent-ref" type="text" value="KKK/OPD/2026/001" class="w-full px-2.5 py-1.5 rounded-lg border border-slate-200 bg-white text-xs font-semibold" />
+            </div>
+            <div>
+              <label class="block text-[10px] font-bold uppercase text-slate-500 mb-1">Tarikh Permohonan</label>
+              <input id="indent-date" type="date" class="w-full px-2.5 py-1.5 rounded-lg border border-slate-200 bg-white text-xs font-semibold" />
+            </div>
+            <div>
+              <label class="block text-[10px] font-bold uppercase text-slate-500 mb-1">Unit / Lokasi Pemohon</label>
+              <input id="indent-unit" type="text" value="OPD / Bilik Kecemasan" class="w-full px-2.5 py-1.5 rounded-lg border border-slate-200 bg-white text-xs font-semibold" />
+            </div>
+            <div>
+              <label class="block text-[10px] font-bold uppercase text-slate-500 mb-1">Disediakan Oleh</label>
+              <input id="indent-prepared-by" type="text" placeholder="Nama Pegawai" class="w-full px-2.5 py-1.5 rounded-lg border border-slate-200 bg-white text-xs font-semibold" />
+            </div>
+          </div>
+
+          <div class="no-print">
+            <input id="indent-search" type="text" placeholder="Cari item dalam borang inden..."
+              class="w-full sm:w-80 px-3.5 py-2 rounded-xl border border-slate-200 text-xs focus:border-teal-600 outline-none" />
+          </div>
+
+          <div class="overflow-x-auto">
+            <table class="w-full text-left border-collapse">
+              <thead>
+                <tr class="bg-slate-50 border-y border-slate-200 text-[11px] uppercase text-slate-600">
+                  <th class="px-3 py-2.5 font-bold w-12 text-center">Bil</th>
+                  <th class="px-3 py-2.5 font-bold">Perihal Stok</th>
+                  <th class="px-3 py-2.5 font-bold w-32 text-center">Baki Stok</th>
+                  <th class="px-3 py-2.5 font-bold w-32 text-center">Stok Dimohon</th>
+                </tr>
+              </thead>
+              <tbody id="indent-tbody" class="divide-y divide-slate-100 text-xs"></tbody>
+            </table>
+          </div>
+
+          <!-- Blok Tandatangan Cetakan -->
+          <div class="print-only mt-8 pt-4 grid grid-cols-2 gap-12 text-xs">
+            <div>
+              <p class="font-bold mb-10">Disediakan oleh:</p>
+              <div class="border-t border-slate-900 pt-1">
+                <p id="print-sig-name" class="font-bold">................................................</p>
+                <p class="text-[10px]">Pegawai Pemohon / Unit OPD</p>
+              </div>
+            </div>
+            <div>
+              <p class="font-bold mb-10">Disahkan oleh:</p>
+              <div class="border-t border-slate-900 pt-1">
+                <p class="font-bold">................................................</p>
+                <p class="text-[10px]">Penolong Pegawai Perubatan Y/M / Pegawai Perubatan</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ===== TAB: LOG TRANSAKSI ===== -->
+      <section id="tab-logs" class="hidden space-y-4">
+        <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-x-auto">
+          <div class="px-5 py-4 border-b border-slate-100 flex items-center justify-between">
+            <h2 class="font-bold text-slate-900 text-sm">Log Sejarah Transaksi &amp; Audit Edit</h2>
+            <button id="btn-clear-logs" type="button" class="text-xs font-semibold text-rose-600 hover:underline">Kosongkan Log</button>
+          </div>
+          <table class="w-full text-left border-collapse text-xs">
+            <thead>
+              <tr class="bg-slate-50 border-b border-slate-200 text-[11px] uppercase text-slate-500">
+                <th class="px-4 py-3 font-bold">Masa</th>
+                <th class="px-4 py-3 font-bold">Jenis</th>
+                <th class="px-4 py-3 font-bold">Item &amp; Butiran</th>
+                <th class="px-4 py-3 font-bold">Pegawai</th>
+              </tr>
+            </thead>
+            <tbody id="logs-tbody" class="divide-y divide-slate-100"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- ===== TAB: URUS PEGAWAI (ADMIN) ===== -->
+      <section id="tab-users" class="hidden space-y-4">
+        <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-x-auto">
+          <div class="px-5 py-4 border-b border-slate-100 flex items-center justify-between">
+            <h2 class="font-bold text-slate-900 text-sm">Senarai Pegawai Berdaftar (Tab USERS)</h2>
+            <button id="btn-refresh-users" type="button" class="px-3 py-1.5 rounded-lg bg-emerald-50 text-emerald-700 text-xs font-bold hover:bg-emerald-100">Muat Semula</button>
+          </div>
+          <table class="w-full text-left border-collapse text-xs">
+            <thead>
+              <tr class="bg-slate-50 border-b border-slate-200 text-[11px] uppercase text-slate-500">
+                <th class="px-4 py-3 font-bold">ID Pegawai</th>
+                <th class="px-4 py-3 font-bold">Nama</th>
+                <th class="px-4 py-3 font-bold">Peranan</th>
+              </tr>
+            </thead>
+            <tbody id="users-tbody" class="divide-y divide-slate-100"></tbody>
+          </table>
+        </div>
+      </section>
+    </main>
+
+    <!-- Footer Bersih -->
+    <footer id="app-footer" class="bg-white border-t border-slate-200 py-3.5 px-4 text-center text-[11px] text-slate-400 no-print">
+      MySubstor OPD • Klinik Kesihatan Kupang, Baling, Kedah • Pengesahan: Google Sheets &amp; Apps Script
+    </footer>
+  </div>
+
+  <!-- ===================== MODAL TAMBAH / EDIT ITEM ===================== -->
+  <div id="item-modal" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white w-full max-w-lg rounded-2xl shadow-2xl border border-slate-100 overflow-hidden">
+      <div class="px-5 py-4 border-b border-slate-100 flex items-center justify-between">
+        <h3 id="item-modal-title" class="font-bold text-slate-900 text-sm">Tambah Item Baharu</h3>
+        <button id="btn-close-item-modal" type="button" class="text-slate-400 hover:text-slate-600 text-xl font-bold leading-none">&times;</button>
+      </div>
+      <form id="item-form" class="p-5 space-y-3.5">
+        <input id="item-id" type="hidden" />
+        <div>
+          <label class="block text-[11px] font-bold uppercase text-slate-500 mb-1">Nama Item</label>
+          <input id="item-name" type="text" required class="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs font-semibold focus:border-emerald-500 outline-none" />
+        </div>
+        <div class="grid grid-cols-3 gap-3">
+          <div>
+            <label class="block text-[11px] font-bold uppercase text-slate-500 mb-1">Kategori</label>
+            <select id="item-category" class="w-full px-2.5 py-2 rounded-xl border border-slate-200 text-xs font-semibold">
+              <option value="BUKAN UBAT">BUKAN UBAT</option>
+              <option value="UBAT">UBAT</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-[11px] font-bold uppercase text-slate-500 mb-1">Rak</label>
+            <select id="item-rack" class="w-full px-2.5 py-2 rounded-xl border border-slate-200 text-xs font-semibold">
+              <option value="RB 1">RB 1</option>
+              <option value="RB 2">RB 2</option>
+              <option value="RB 3">RB 3</option>
+              <option value="RB 4">RB 4</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-[11px] font-bold uppercase text-slate-500 mb-1">Aras</label>
+            <select id="item-level" class="w-full px-2.5 py-2 rounded-xl border border-slate-200 text-xs font-semibold">
+              <option value="Aras 1">Aras 1</option>
+              <option value="Aras 2">Aras 2</option>
+              <option value="Aras 3">Aras 3</option>
+              <option value="Aras 4">Aras 4</option>
+            </select>
+          </div>
+        </div>
+        <div class="grid grid-cols-3 gap-3">
+          <div>
+            <label class="block text-[11px] font-bold uppercase text-slate-500 mb-1">Kuantiti Semasa</label>
+            <input id="item-qty" type="number" min="0" required class="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs font-semibold" />
+          </div>
+          <div>
+            <label class="block text-[11px] font-bold uppercase text-slate-500 mb-1">Stok Minimum</label>
+            <input id="item-min" type="number" min="0" required class="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs font-semibold" />
+          </div>
+          <div>
+            <label class="block text-[11px] font-bold uppercase text-slate-500 mb-1">Tarikh Luput</label>
+            <input id="item-expiry" type="date" class="w-full px-2.5 py-2 rounded-xl border border-slate-200 text-xs font-semibold" />
+          </div>
+        </div>
+        <div class="flex justify-end gap-2 pt-3 border-t border-slate-100">
+          <button id="btn-cancel-item" type="button" class="px-4 py-2 rounded-xl border border-slate-200 text-xs font-bold text-slate-600">Batal</button>
+          <button type="submit" class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold">Simpan Item</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ===================== MODAL TUKAR PIN ===================== -->
+  <div id="pin-modal" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white w-full max-w-sm rounded-2xl shadow-2xl border border-slate-100 overflow-hidden">
+      <div class="px-5 py-4 border-b border-slate-100 flex items-center justify-between">
+        <h3 class="font-bold text-slate-900 text-sm">Tukar PIN Keselamatan</h3>
+        <button id="btn-close-pin" type="button" class="text-slate-400 hover:text-slate-600 text-xl font-bold leading-none">&times;</button>
+      </div>
+      <form id="pin-form" class="p-5 space-y-3">
+        <div id="pin-status" class="hidden text-xs rounded-xl px-3 py-2 font-medium"></div>
+        <div>
+          <label class="block text-[11px] font-bold uppercase text-slate-500 mb-1">PIN Lama</label>
+          <input id="old-pin" type="password" required class="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs" />
+        </div>
+        <div>
+          <label class="block text-[11px] font-bold uppercase text-slate-500 mb-1">PIN Baharu</label>
+          <input id="new-pin" type="password" required class="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs" />
+        </div>
+        <button type="submit" class="w-full py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold">Kemas Kini PIN</button>
+      </form>
+    </div>
+  </div>
+
+  <script>
+    // ===================== KONFIGURASI & DATA ASAL =====================
+    const STORAGE_KEYS = {
+      url: 'MYSUBSTOR_WEB_APP_URL',
+      items: 'MYSUBSTOR_INVENTORY_V2',
+      logs: 'MYSUBSTOR_LOGS_V2',
+      indent: 'MYSUBSTOR_INDENT_DRAFT_V2',
+      session: 'MYSUBSTOR_SESSION_V2'
+    };
+
+    const DEFAULT_ITEMS = [
+      { id: 'ITM-1', name: 'Disposable Dressing Set', category: 'BUKAN UBAT', rack: 'RB 3', level: 'Aras 2', qty: 2, min: 10, expiry: '' },
+      { id: 'ITM-2', name: 'Hypoallergenic Surg. Tape 2.5cm', category: 'BUKAN UBAT', rack: 'RB 4', level: 'Aras 3', qty: 3, min: 10, expiry: '2028-01-01' },
+      { id: 'ITM-3', name: 'Foley Catheter 18FG', category: 'BUKAN UBAT', rack: 'RB 1', level: 'Aras 4', qty: 4, min: 10, expiry: '' },
+      { id: 'ITM-4', name: 'Foley Catheter 20FG', category: 'BUKAN UBAT', rack: 'RB 1', level: 'Aras 4', qty: 4, min: 10, expiry: '' },
+      { id: 'ITM-5', name: 'Dextrose 10% 500ml Inj', category: 'UBAT', rack: 'RB 2', level: 'Aras 3', qty: 6, min: 5, expiry: '2027-02-15' },
+      { id: 'ITM-6', name: 'Alcohol Swab', category: 'BUKAN UBAT', rack: 'RB 1', level: 'Aras 1', qty: 25, min: 10, expiry: '2028-06-30' },
+      { id: 'ITM-7', name: 'NaCl 0.9% 500ml Inj', category: 'UBAT', rack: 'RB 2', level: 'Aras 2', qty: 18, min: 10, expiry: '2027-11-30' },
+      { id: 'ITM-8', name: 'Adrenaline Acid Tartrate 1mg/ml Inj', category: 'UBAT', rack: 'RB 2', level: 'Aras 1', qty: 12, min: 5, expiry: '2027-08-20' }
+    ];
+
+    const FALLBACK_INDENT = {
+      BUKAN_UBAT: [
+        "ALCOHOL SWAB", "BANDAGE CREPE 7.5CM BPC", "BANDAGE CREPE 10CM BPC", "BANDAGE CREPE 5CM BPC",
+        "BANDAGE TRIANGULAR 130CM X 90CM X 90CM", "HYPOALLERGENIC SURG. TAPE 1.25CM X 9.1M",
+        "HYPOALLERGENIC SURG. TAPE 2.5CM X 9.1M", "ELASTIC ADHESIVE BANDAGE 7.5CM X 2.75M",
+        "AUTOCLAVE TAPE 2CM WIDTH", "DISPOSABLE DRESSING SET", "TONGUE DEPRESSOR DISPOSABLE",
+        "DISP. INTRAVANEOUS CATHETER 18G X 4.45CM", "DISP. INTRAVANEOUS CATHETER 20G X 3.18CM",
+        "DISP. INTRAVANEOUS CATHETER 22G X 2.50CM", "DISP. INTRAVANEOUS CATHETER 24G X 1.90CM",
+        "NEEDLE DISPOSABLE 26G X 12MM", "NEEDLE DISPOSABLE 21G X 40MM", "NEEDLE DISPOSABLE 23G X 25MM",
+        "SAFETY LANCET", "ENDOTRACHEAL TUBE 4.0MM", "ENDOTRACHEAL TUBE 3.0MM", "ENDOTRACHEAL TUBE 3.5MM",
+        "ENDOTRACHEAL TUBE WITH CUFF 5.0MM", "ENDOTRACHEAL TUBE WITH CUFF 5.5MM",
+        "ENDOTRACHEAL TUBE WITH CUFF 6.0MM", "ENDOTRACHEAL TUBE WITH CUFF 6.5MM",
+        "ENDOTRACHEAL TUBE WITH CUFF 7.0MM", "ENDOTRACHEAL TUBE WITH CUFF 7.5MM",
+        "SIMPLE OXYGEN MASK (ADULT)", "SIMPLE OXYGEN MASK (CHILD)",
+        "HIGH FLOW OXYGEN MASK (ADULT)", "HIGH FLOW OXYGEN MASK (CHILD)",
+        "TUBING CONNECTING WITH AEROSOL MASK (ADULT)", "TUBING CONNECTING WITH AEROSOL MASK (CHILD)",
+        "IV DRIP TUBING STERILE SET", "CATHETER FOLEY 2 WAY BALLON SIZE 14 FG.5CC",
+        "CATHETER FOLEY 2 WAY BALLON SIZE 16 FG.5CC", "CATHETER FOLEY 2 WAY BALLON SIZE 18 FG.5CC",
+        "CATHETER FOLEY 2 WAY BALLON SIZE 20 FG.30CC", "RYLES TUBE SIZE 12 FG.", "RYLES TUBE SIZE 14 FG.",
+        "URINE BAG - ADULT", "DISPOSABLE RAZOR", "RABIES VACCINATION", "MASK SURGICAL DISPOSABLE",
+        "SYRINGE DISPOSABLE 1ML", "SYRINGE DISPOSABLE 2 - 3ML", "SYRINGE DISPOSABLE 5ML",
+        "SYRINGE DISPOSABLE 10ML", "GLOVE SURGICAL LATEX. SZ:6", "GLOVE SURGICAL LATEX. SZ:6.5",
+        "GLOVE SURGICAL LATEX  SZ:7", "GLOVE SURGICAL LATEX  SZ:7.5", "MASK N95", "SCALPEL BLADE SIZE 11",
+        "STERILIZATION PAPER CREPE GREEN (SZ: 750MM x 750MM)", "NASAL CANNULA / PRONG (ADULT)",
+        "NASAL CANNULA / PRONG (CHILDREN)", "PRE CUT GAUZE 7.5CM X 7.5CM X 24 PLY",
+        "INSTOPPER (HEPARIN BLOCK)", "PLASTIC APRON", "TRANSPARENT FILM DRESSING (SIZE: 6CM x 7CM)",
+        "SURGICAL TAPE (WOVEN) DURAPORE SZ: 2.5CM", "CHINESE PAPER", "SPECIMEN PAPER CUP, 90ML",
+        "ECG PAPER, 50MM x 30M x 16MM", "STRIP 1MG FLUORESCEIN (FLUORETS)",
+        "NON ABSORBABLE SURGICAL SUTURES 2/0, 1 X 75CM 3/8 CIRCLE REVERSE CUTTING, 30MM",
+        "NON ABSORBABLE SURGICAL SUTURES 3/0, 1 X 75CM 3/8 CIRCLE REVERSE CUTTING, 24MM",
+        "NON ABSORBABLE SURGICAL SUTURES 4/0, 1 X 75CM 3/8 CIRCLE REVERSE CUTTING, 19MM",
+        "NON ABSORBABLE SURGICAL SUTURES 5/0, 1 X 75CM 3/8 CIRCLE REVERSE CUTTING, 16MM",
+        "ABSORBABLE SURGICAL SUTURES  2/0, 1 X 75CM 3/8 CIRCLE REVERSE CUTTING, 30MM",
+        "ABSORBABLE SURGICAL SUTURES 3/0, 1 X 75CM 3/8 CIRCLE REVERSE CUTTING, 24MM",
+        "ABSORBABLE SURGICAL SUTURES  4/0, 1 X 75CM 3/8 CIRCLE REVERSE CUTTING, 16MM",
+        "GLOVE EXAMINATION NITRILE NONPOWDER SIZE SMALL (S)",
+        "GLOVE EXAMINATION NITRILE NONPOWDER SIZE MEDIUM (M)",
+        "GLOVE EXAMINATION NITRILE NONPOWDER SIZE LARGE (L)",
+        "DISPOSABLE PROCTOSCOPE",
+        "STERILISATION PLAIN TOP PAPER BAG 110 X 45 X 190 MM",
+        "STERILISATION PLAIN TOP PAPER BAG 140 X 50 X 330 MM",
+        "PRECUT GAMGEE, SIZE: 20CM X 20CM",
+        "MICRODRIP CHAMBER SOLUTION ADMINISTRATION SET (STERILE)",
+        "C-FOLD HAND TOWEL", "YAUNKER SUCTION", "DISP SUCTION TUBING", "SUCTION CATHETER"
+      ],
+      UBAT: [
+        "ADRENALINE ACID TARTRATE 1MG/ML INJECTION", "ATROPINE SULPHATE 1MG/1ML INJ",
+        "CHLORPHENIRAMINE MALEATE 10MG/ML INJ", "DEXAMETHASONE 4MG/ML IN 2ML INJ",
+        "DEXTROSE 10% 500ML INJ", "DEXTROSE 5% 500ML INJ", "DOPAMINE 40MG/ML IN 5 ML INJ",
+        "DEXTROSE 50% 10ML INJ", "SURGICAL GLUE STITCH", "FRUSEMIDE 20MG/2ML LNJ",
+        "GLYCERYL TRINITRATE 0.5MG TAB", "HYDROCORTISONE SODIUM SUCCINATE 100MG LNJ",
+        "HYOSCINE BUTYLBROMIDE 20MG/ML LNJ", "IPRATROPIUM BROMIDE 0.025% NEBULISING SOLN",
+        "LIGNOCAINE 2% JELLY", "LIGNOCAINE HCL 2% 10ML INJ", "CMC OINTMENT", "AKURIT 4",
+        "NACL 0.45% 500ML INJ", "NACL 0.9% 500ML INJ", "NALOXONE HCL 0.4MG/ML (ADULT) LNJ",
+        "POTASSIUM CHLORIDE 1G/10ML INJ", "PROCHLORPERAZINE MESYLATE 12.5MG/ML INJ",
+        "PYRAZINAMIDE 500MG TAB", "PANTOPRAZOLE 40 MG INJECTION", "RIFAMPICIN 150MG CAP",
+        "RIFAMPICIN 300MG CAP", "SALBUTAMOL RESPIRATOR SOLN 0.5% 10ML",
+        "SODIUM BICARBONATE 8.4% 10ML INJ", "AKURIT 2", "SPRAY ETHYL CHLORIDE 100ML",
+        "STREPTOMYCIN SULPHATE 1G INJ", "STERILE WATER FOR INJ 10ML",
+        "STERILE WATER FOR INJ 500ML", "TUBERCULIN INJECTION", "ETHAMBUTOL HCL 400MG",
+        "KY JELLY (HYDROXYETHYL)", "PYRIDOXINE 10MG TAB", "HAND RUB",
+        "SODIUM CHLORIDE 0.9% FOR IRRIGATION", "STERILE WATER FOR IRRIGATION",
+        "CALCIUM GLUCONATE 10% INJ BP", "DICLOFENAC SODIUM INJ 3ML", "PCM SUPPOSITORY",
+        "INSULIN SHORT ACTING 100 IU/ML IN 3ML (ACTRAPID)",
+        "METOCLOPRAMIDE HCL 10MG INJ 2ML (MAXOLON)", "MAGNESIUM SULPHATE 49.3% INJ",
+        "PROPARACAINE  (ALCAINE) 0.5% EYE DROPS", "TROPICAMIDE (MYDRIACYL) 1% EYE DROPS",
+        "ISONIAZID", "GLUCOSE", "TRAMADOL 50MG/ML INJ", "RABIES VACCINATION"
+      ]
+    };
+
+    let state = {
+      webAppUrl: localStorage.getItem(STORAGE_KEYS.url) || '',
+      user: JSON.parse(sessionStorage.getItem(STORAGE_KEYS.session) || 'null'),
+      items: JSON.parse(localStorage.getItem(STORAGE_KEYS.items) || 'null') || DEFAULT_ITEMS,
+      logs: JSON.parse(localStorage.getItem(STORAGE_KEYS.logs) || '[]'),
+      indentData: FALLBACK_INDENT,
+      indentCat: 'BUKAN_UBAT',
+      indentDraft: JSON.parse(localStorage.getItem(STORAGE_KEYS.indent) || '{"BUKAN_UBAT":{},"UBAT":{}}')
+    };
+
+    // ===================== PEMBANTU =====================
+    function saveItems() { localStorage.setItem(STORAGE_KEYS.items, JSON.stringify(state.items)); }
+    function saveLogs() { localStorage.setItem(STORAGE_KEYS.logs, JSON.stringify(state.logs)); }
+    function saveIndentDraft() { localStorage.setItem(STORAGE_KEYS.indent, JSON.stringify(state.indentDraft)); }
+
+    function addLog(type, detail) {
+      const entry = {
+        time: new Date().toLocaleString('ms-MY'),
+        type,
+        detail,
+        user: state.user ? state.user.id : 'SISTEM'
+      };
+      state.logs.unshift(entry);
+      if (state.logs.length > 200) state.logs.pop();
+      saveLogs();
+      renderLogs();
+    }
+
+    function showLoginStatus(msg, isError = true) {
+      const el = document.getElementById('login-status');
+      el.textContent = msg;
+      el.className = 'text-xs rounded-xl px-3.5 py-2.5 font-medium ' +
+        (isError ? 'bg-rose-50 text-rose-700 border border-rose-200' : 'bg-emerald-50 text-emerald-700 border border-emerald-200');
+      el.classList.remove('hidden');
+    }
+
+    async function loadExternalConfigs() {
+      // 1. Baca config.json secara automatik
+      try {
+        const res = await fetch('./config.json?t=' + Date.now(), { cache: 'no-store' });
+        if (res.ok) {
+          const cfg = await res.json();
+          const url = (cfg.webAppUrl || cfg.WEB_APP_URL || '').trim();
+          if (url.startsWith('https://')) {
+            state.webAppUrl = url;
+            localStorage.setItem(STORAGE_KEYS.url, url);
+          }
+        }
+      } catch (e) { /* abaikan jika tiada */ }
+
+      // 2. Baca indent_data.json jika wujud
+      try {
+        const res = await fetch('./indent_data.json?t=' + Date.now(), { cache: 'no-store' });
+        if (res.ok) {
+          const data = await res.json();
+          if (Array.isArray(data.BUKAN_UBAT) && Array.isArray(data.UBAT)) {
+            state.indentData = {
+              BUKAN_UBAT: data.BUKAN_UBAT.filter(x => x && !x.toUpperCase().includes('DIMOHON OLEH')),
+              UBAT: data.UBAT.filter(x => x && !x.toUpperCase().includes('DIMOHON OLEH'))
+            };
+          }
+        }
+      } catch (e) { /* guna FALLBACK_INDENT */ }
+
+      document.getElementById('count-bukan-ubat').textContent = state.indentData.BUKAN_UBAT.length;
+      document.getElementById('count-ubat').textContent = state.indentData.UBAT.length;
+    }
+
+    // Panggilan API Apps Script yang selamat daripada sekatan CORS preflight
+    async function callAppsScript(payload) {
+      if (!state.webAppUrl) {
+        throw new Error('URL Web App belum dikonfigurasi. Sila semak config.json atau ikon tetapan (⚙️).');
+      }
+      const res = await fetch(state.webAppUrl, {
+        method: 'POST',
+        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+        body: JSON.stringify(payload),
+        redirect: 'follow'
+      });
+      const text = await res.text();
+      let data;
+      try {
+        data = JSON.parse(text);
+      } catch (e) {
+        throw new Error('Respons bukan JSON. Pastikan Apps Script di-deploy sebagai "Web app" dengan akses "Anyone".');
+      }
+      return data;
+    }
+
+    function isSuccessResponse(data) {
+      return data && (data.status === 'success' || data.ok === true);
+    }
+
+    // ===================== LOG MASUK / KELUAR =====================
+    document.getElementById('login-form').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const id = document.getElementById('login-id').value.trim().toUpperCase();
+      const pin = document.getElementById('login-pin').value.trim();
+      const btn = document.getElementById('btn-login');
+      const btnText = document.getElementById('btn-login-text');
+
+      if (!id || !pin) {
+        showLoginStatus('Sila masukkan ID Pegawai dan PIN Keselamatan.', true);
+        return;
+      }
+
+      btn.disabled = true;
+      btnText.textContent = 'Mengesahkan...';
+      document.getElementById('login-status').classList.add('hidden');
+
+      try {
+        const res = await callAppsScript({ action: 'login', id, pin });
+        if (isSuccessResponse(res) && res.user) {
+          state.user = res.user;
+          sessionStorage.setItem(STORAGE_KEYS.session, JSON.stringify(res.user));
+          enterApp();
+        } else {
+          showLoginStatus(res.message || 'ID atau PIN tidak sah.', true);
+        }
+      } catch (err) {
+        showLoginStatus(err.message || 'Gagal menyambung ke pelayan.', true);
+      } finally {
+        btn.disabled = false;
+        btnText.textContent = 'Log Masuk';
+      }
+    });
+
+    function enterApp() {
+      document.getElementById('login-screen').classList.add('hidden');
+      document.getElementById('app-shell').classList.remove('hidden');
+      document.getElementById('user-name-display').textContent = state.user.nama || state.user.id;
+      document.getElementById('user-role-display').textContent = state.user.role || 'USER';
+      document.getElementById('indent-prepared-by').value = state.user.nama || state.user.id;
+      document.getElementById('indent-date').value = new Date().toISOString().split('T')[0];
+
+      const usersTabBtn = document.getElementById('tab-btn-users');
+      if (state.user.role === 'ADMIN') {
+        usersTabBtn.classList.remove('hidden');
+      } else {
+        usersTabBtn.classList.add('hidden');
+      }
+
+      renderAll();
+    }
+
+    document.getElementById('btn-logout').addEventListener('click', () => {
+      sessionStorage.removeItem(STORAGE_KEYS.session);
+      state.user = null;
+      document.getElementById('app-shell').classList.add('hidden');
+      document.getElementById('login-screen').classList.remove('hidden');
+      document.getElementById('login-pin').value = '';
+    });
+
+    // ===================== MODAL CONFIG =====================
+    document.getElementById('btn-open-config').addEventListener('click', () => {
+      document.getElementById('config-url-input').value = state.webAppUrl;
+      document.getElementById('config-modal').classList.remove('hidden');
+    });
+    document.getElementById('btn-close-config').addEventListener('click', () => {
+      document.getElementById('config-modal').classList.add('hidden');
+    });
+    document.getElementById('btn-save-config').addEventListener('click', () => {
+      const val = document.getElementById('config-url-input').value.trim();
+      if (val && val.startsWith('https://')) {
+        state.webAppUrl = val;
+        localStorage.setItem(STORAGE_KEYS.url, val);
+        document.getElementById('config-modal').classList.add('hidden');
+        showLoginStatus('URL Web App berjaya disimpan.', false);
+      } else {
+        alert('Sila masukkan URL https:// yang sah.');
+      }
+    });
+
+    // ===================== NAVIGASI TAB =====================
+    document.querySelectorAll('.tab-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        const target = btn.dataset.tab;
+        ['dashboard', 'inventory', 'racks', 'indent', 'logs', 'users'].forEach(t => {
+          document.getElementById('tab-' + t).classList.toggle('hidden', t !== target);
+        });
+        if (target === 'users') loadUsersList();
+      });
+    });
+
+    // ===================== STATUS ITEM =====================
+    function getItemStatus(item) {
+      if (item.qty <= 0) return { label: 'Habis', cls: 'bg-rose-50 text-rose-700 border-rose-200', code: 'HABIS' };
+      if (item.qty <= item.min) return { label: `Kritikal (${item.qty})`, cls: 'bg-amber-50 text-amber-700 border-amber-200', code: 'KRITIKAL' };
+      return { label: `Sihat (${item.qty})`, cls: 'bg-emerald-50 text-emerald-700 border-emerald-200', code: 'SIHAT' };
+    }
+
+    function isFefoSoon(expiry) {
+      if (!expiry) return false;
+      const diffDays = (new Date(expiry) - new Date()) / (1000 * 60 * 60 * 24);
+      return diffDays <= 90;
+    }
+
+    // ===================== PAPARAN SEMUA =====================
+    function renderAll() {
+      renderDashboard();
+      renderInventory();
+      renderRacks();
+      renderIndent();
+      renderLogs();
+    }
+
+    function renderDashboard() {
+      let healthy = 0, critical = 0, fefo = 0;
+      const alerts = [];
+      state.items.forEach(item => {
+        const st = getItemStatus(item);
+        const soon = isFefoSoon(item.expiry);
+        if (st.code === 'SIHAT') healthy++; else critical++;
+        if (soon) fefo++;
+        if (st.code !== 'SIHAT' || soon) alerts.push({ item, st, soon });
+      });
+
+      document.getElementById('kpi-total').textContent = state.items.length;
+      document.getElementById('kpi-healthy').textContent = healthy;
+      document.getElementById('kpi-critical').textContent = critical;
+      document.getElementById('kpi-fefo').textContent = fefo;
+      document.getElementById('alert-count-badge').textContent = alerts.length;
+
+      const list = document.getElementById('alert-list');
+      if (!alerts.length) {
+        list.innerHTML = `<div class="p-6 text-center text-xs text-slate-400">Tiada amaran stok atau tarikh luput buat masa ini.</div>`;
+        return;
+      }
+      list.innerHTML = alerts.map(({ item, st, soon }) => `
+        <div class="px-5 py-3.5 flex flex-wrap items-center justify-between gap-3 hover:bg-slate-50 transition">
+          <div>
+            <p class="text-xs font-bold text-slate-900">${item.name}</p>
+            <p class="text-[11px] text-slate-500 mt-0.5">${item.category} • ${item.rack} - ${item.level} • Luput: ${item.expiry || '-'}</p>
+          </div>
+          <div class="flex items-center gap-2">
+            ${soon ? `<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-rose-50 text-rose-700 border border-rose-200">FEFO &lt; 90h</span>` : ''}
+            <span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold border ${st.cls}">${st.label}</span>
+            <button onclick="openEditItem('${item.id}')" class="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-[11px] font-bold">Edit</button>
+            <button onclick="adjustQty('${item.id}', 1)" class="px-2.5 py-1 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-[11px] font-bold">+ Masuk</button>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function renderInventory() {
+      const q = document.getElementById('inv-search').value.toLowerCase();
+      const cat = document.getElementById('inv-cat-filter').value;
+      const rack = document.getElementById('inv-rack-filter').value;
+
+      const filtered = state.items.filter(item => {
+        const matchQ = item.name.toLowerCase().includes(q) || item.rack.toLowerCase().includes(q) || item.category.toLowerCase().includes(q);
+        const matchCat = cat === 'ALL' || item.category === cat;
+        const matchRack = rack === 'ALL' || item.rack === rack;
+        return matchQ && matchCat && matchRack;
+      });
+
+      const tbody = document.getElementById('inv-tbody');
+      if (!filtered.length) {
+        tbody.innerHTML = `<tr><td colspan="6" class="px-4 py-8 text-center text-slate-400">Tiada item ditemui.</td></tr>`;
+        return;
+      }
+
+      tbody.innerHTML = filtered.map(item => {
+        const st = getItemStatus(item);
+        return `
+          <tr class="hover:bg-slate-50 transition">
+            <td class="px-4 py-3">
+              <p class="font-bold text-slate-900">${item.name}</p>
+              <p class="text-[10px] font-bold text-slate-400 mt-0.5">${item.category}</p>
+            </td>
+            <td class="px-4 py-3 font-semibold text-slate-600">${item.rack} • ${item.level}</td>
+            <td class="px-4 py-3 font-medium ${isFefoSoon(item.expiry) ? 'text-rose-600 font-bold' : 'text-slate-600'}">${item.expiry || '-'}</td>
+            <td class="px-4 py-3 text-center font-bold">${item.qty} <span class="text-slate-400 font-normal">/ ${item.min}</span></td>
+            <td class="px-4 py-3 text-center">
+              <span class="px-2.5 py-0.5 rounded-full text-[10px] font-bold border ${st.cls}">${st.label}</span>
+            </td>
+            <td class="px-4 py-3 text-right whitespace-nowrap space-x-1">
+              <button onclick="openEditItem('${item.id}')" class="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold">Edit</button>
+              <button onclick="adjustQty('${item.id}', 1)" class="px-2 py-1 rounded-lg bg-emerald-50 hover:bg-emerald-100 text-emerald-700 font-bold">+1</button>
+              <button onclick="adjustQty('${item.id}', -1)" class="px-2 py-1 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-700 font-bold">-1</button>
+            </td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    ['inv-search', 'inv-cat-filter', 'inv-rack-filter'].forEach(id => {
+      document.getElementById(id).addEventListener('input', renderInventory);
+      document.getElementById(id).addEventListener('change', renderInventory);
+    });
+
+    function renderRacks() {
+      const racks = ['RB 1', 'RB 2', 'RB 3', 'RB 4'];
+      const grid = document.getElementById('racks-grid');
+      grid.innerHTML = racks.map(r => {
+        const items = state.items.filter(i => i.rack === r);
+        return `
+          <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+            <div class="px-4 py-3 bg-emerald-50 border-b border-emerald-100 flex items-center justify-between">
+              <h3 class="font-extrabold text-emerald-900 text-sm">${r}</h3>
+              <span class="text-xs font-bold text-emerald-700">${items.length} item</span>
+            </div>
+            <div class="divide-y divide-slate-100">
+              ${items.length ? items.map(i => `
+                <div class="px-4 py-2.5 flex items-center justify-between text-xs">
+                  <div>
+                    <p class="font-bold text-slate-800">${i.name}</p>
+                    <p class="text-[10px] text-slate-500">${i.level} • Luput: ${i.expiry || '-'}</p>
+                  </div>
+                  <div class="flex items-center gap-2">
+                    <span class="font-bold text-slate-700">${i.qty} unit</span>
+                    <button onclick="openEditItem('${i.id}')" class="px-2 py-1 rounded bg-slate-100 hover:bg-slate-200 text-[10px] font-bold">Edit</button>
+                  </div>
+                </div>
+              `).join('') : `<p class="p-4 text-xs text-slate-400">Tiada item pada rak ini.</p>`}
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    // ===================== TAMBAH / EDIT ITEM =====================
+    window.openEditItem = function(id) {
+      const item = state.items.find(i => i.id === id);
+      if (!item) return;
+      document.getElementById('item-modal-title').textContent = 'Edit Item Sedia Ada';
+      document.getElementById('item-id').value = item.id;
+      document.getElementById('item-name').value = item.name;
+      document.getElementById('item-category').value = item.category;
+      document.getElementById('item-rack').value = item.rack;
+      document.getElementById('item-level').value = item.level;
+      document.getElementById('item-qty').value = item.qty;
+      document.getElementById('item-min').value = item.min;
+      document.getElementById('item-expiry').value = item.expiry || '';
+      document.getElementById('item-modal').classList.remove('hidden');
+    };
+
+    window.adjustQty = function(id, delta) {
+      const item = state.items.find(i => i.id === id);
+      if (!item) return;
+      const newQty = Math.max(0, item.qty + delta);
+      if (newQty === item.qty) return;
+      item.qty = newQty;
+      saveItems();
+      addLog(delta > 0 ? 'STOK MASUK' : 'STOK KELUAR', `${item.name} (${delta > 0 ? '+' : ''}${delta}) → baki ${newQty}`);
+      renderAll();
+    };
+
+    document.getElementById('btn-open-add-item').addEventListener('click', () => {
+      document.getElementById('item-modal-title').textContent = 'Tambah Item Baharu';
+      document.getElementById('item-form').reset();
+      document.getElementById('item-id').value = '';
+      document.getElementById('item-modal').classList.remove('hidden');
+    });
+
+    ['btn-close-item-modal', 'btn-cancel-item'].forEach(id => {
+      document.getElementById(id).addEventListener('click', () => {
+        document.getElementById('item-modal').classList.add('hidden');
+      });
+    });
+
+    document.getElementById('item-form').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const id = document.getElementById('item-id').value;
+      const payload = {
+        name: document.getElementById('item-name').value.trim(),
+        category: document.getElementById('item-category').value,
+        rack: document.getElementById('item-rack').value,
+        level: document.getElementById('item-level').value,
+        qty: parseInt(document.getElementById('item-qty').value, 10) || 0,
+        min: parseInt(document.getElementById('item-min').value, 10) || 0,
+        expiry: document.getElementById('item-expiry').value
+      };
+
+      if (id) {
+        const idx = state.items.findIndex(i => i.id === id);
+        if (idx !== -1) {
+          state.items[idx] = { ...state.items[idx], ...payload };
+          addLog('EDIT ITEM', `${payload.name} (${payload.rack} - ${payload.level}, Luput: ${payload.expiry || '-'}, Baki: ${payload.qty})`);
+        }
+      } else {
+        state.items.unshift({ id: 'ITM-' + Date.now(), ...payload });
+        addLog('TAMBAH ITEM', `${payload.name} (${payload.rack} - ${payload.level}, Baki: ${payload.qty})`);
+      }
+
+      saveItems();
+      document.getElementById('item-modal').classList.add('hidden');
+      renderAll();
+    });
+
+    document.getElementById('btn-export-inv').addEventListener('click', () => {
+      const rows = [['Nama Item', 'Kategori', 'Rak', 'Aras', 'Kuantiti', 'Stok Minimum', 'Tarikh Luput']];
+      state.items.forEach(i => rows.push([`"${i.name}"`, i.category, i.rack, i.level, i.qty, i.min, i.expiry || '']));
+      downloadCSV(rows.map(r => r.join(',')).join('\n'), 'inventori-mysubstor-opd.csv');
+    });
+
+    // ===================== INDEN STOK =====================
+    document.querySelectorAll('.indent-subtab').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.indent-subtab').forEach(b => {
+          b.classList.remove('active');
+          b.classList.add('text-slate-600');
+        });
+        btn.classList.add('active');
+        btn.classList.remove('text-slate-600');
+        state.indentCat = btn.dataset.indentCat;
+        renderIndent();
+      });
+    });
+
+    function findMatchingQty(itemName) {
+      const norm = itemName.toUpperCase().replace(/[^A-Z0-9]/g, '');
+      const found = state.items.find(i => i.name.toUpperCase().replace(/[^A-Z0-9]/g, '') === norm);
+      return found ? found.qty : '';
+    }
+
+    function renderIndent() {
+      const list = state.indentData[state.indentCat] || [];
+      const draft = state.indentDraft[state.indentCat] || {};
+      const q = document.getElementById('indent-search').value.toLowerCase();
+      const onlyFilled = document.getElementById('indent-only-filled').checked;
+      const tbody = document.getElementById('indent-tbody');
+
+      document.getElementById('print-indent-subtitle').textContent = 'Kategori: ' + (state.indentCat === 'UBAT' ? 'UBAT' : 'BUKAN UBAT');
+
+      let html = '';
+      list.forEach((name, idx) => {
+        if (q && !name.toLowerCase().includes(q)) return;
+        const entry = draft[name] || { baki: findMatchingQty(name), mohon: '' };
+        const hasMohon = entry.mohon !== '' && Number(entry.mohon) > 0;
+        if (onlyFilled && !hasMohon) return;
+
+        html += `
+          <tr class="${hasMohon ? 'bg-emerald-50/40' : 'indent-row-empty'}">
+            <td class="px-3 py-2 text-center font-semibold text-slate-500">${idx + 1}</td>
+            <td class="px-3 py-2 font-semibold text-slate-800">${name}</td>
+            <td class="px-3 py-2 text-center">
+              <input type="text" value="${entry.baki ?? ''}" data-name="${encodeURIComponent(name)}" data-field="baki"
+                class="indent-input w-24 text-center px-2 py-1 rounded-lg border border-slate-200 text-xs" placeholder="-" />
+            </td>
+            <td class="px-3 py-2 text-center">
+              <input type="number" min="0" value="${entry.mohon ?? ''}" data-name="${encodeURIComponent(name)}" data-field="mohon"
+                class="indent-input w-24 text-center px-2 py-1 rounded-lg border border-slate-200 text-xs font-bold text-teal-800" placeholder="0" />
+            </td>
+          </tr>
+        `;
+      });
+      tbody.innerHTML = html || `<tr><td colspan="4" class="px-4 py-8 text-center text-slate-400">Tiada item sepadan.</td></tr>`;
+
+      tbody.querySelectorAll('.indent-input').forEach(inp => {
+        inp.addEventListener('input', () => {
+          const name = decodeURIComponent(inp.dataset.name);
+          const field = inp.dataset.field;
+          if (!state.indentDraft[state.indentCat]) state.indentDraft[state.indentCat] = {};
+          if (!state.indentDraft[state.indentCat][name]) {
+            state.indentDraft[state.indentCat][name] = { baki: findMatchingQty(name), mohon: '' };
+          }
+          state.indentDraft[state.indentCat][name][field] = inp.value;
+          saveIndentDraft();
+        });
+      });
+    }
+
+    document.getElementById('indent-search').addEventListener('input', renderIndent);
+    document.getElementById('indent-only-filled').addEventListener('change', renderIndent);
+
+    document.getElementById('btn-indent-clear').addEventListener('click', () => {
+      if (!confirm('Kosongkan semua kuantiti permohonan dalam kategori ini?')) return;
+      state.indentDraft[state.indentCat] = {};
+      saveIndentDraft();
+      renderIndent();
+    });
+
+    document.getElementById('btn-indent-csv').addEventListener('click', () => {
+      const list = state.indentData[state.indentCat] || [];
+      const draft = state.indentDraft[state.indentCat] || {};
+      const rows = [['Bil', 'Perihal Stok', 'Baki Stok', 'Stok Dimohon']];
+      list.forEach((name, idx) => {
+        const entry = draft[name] || { baki: findMatchingQty(name), mohon: '' };
+        rows.push([idx + 1, `"${name}"`, entry.baki || '', entry.mohon || '']);
+      });
+      downloadCSV(rows.map(r => r.join(',')).join('\n'), `inden-${state.indentCat.toLowerCase()}-kkkupang.csv`);
+    });
+
+    document.getElementById('btn-indent-print').addEventListener('click', () => {
+      document.getElementById('print-ref').textContent = document.getElementById('indent-ref').value || '-';
+      document.getElementById('print-date').textContent = document.getElementById('indent-date').value || '-';
+      document.getElementById('print-unit').textContent = document.getElementById('indent-unit').value || '-';
+      document.getElementById('print-sig-name').textContent = document.getElementById('indent-prepared-by').value || '................................................';
+
+      document.body.classList.add('printing-indent');
+      if (document.getElementById('indent-only-filled').checked) {
+        document.body.classList.add('print-filled-only');
+      } else {
+        document.body.classList.remove('print-filled-only');
+      }
+      window.print();
+      setTimeout(() => {
+        document.body.classList.remove('printing-indent', 'print-filled-only');
+      }, 300);
+    });
+
+    // ===================== LOG & USERS =====================
+    function renderLogs() {
+      const tbody = document.getElementById('logs-tbody');
+      if (!state.logs.length) {
+        tbody.innerHTML = `<tr><td colspan="4" class="px-4 py-6 text-center text-slate-400">Tiada rekod log lagi.</td></tr>`;
+        return;
+      }
+      tbody.innerHTML = state.logs.map(l => `
+        <tr>
+          <td class="px-4 py-2.5 text-slate-500 whitespace-nowrap">${l.time}</td>
+          <td class="px-4 py-2.5 font-bold text-emerald-700">${l.type}</td>
+          <td class="px-4 py-2.5 text-slate-700">${l.detail}</td>
+          <td class="px-4 py-2.5 font-semibold text-slate-600">${l.user}</td>
+        </tr>
+      `).join('');
+    }
+
+    document.getElementById('btn-clear-logs').addEventListener('click', () => {
+      if (!confirm('Kosongkan semua log transaksi tempatan?')) return;
+      state.logs = [];
+      saveLogs();
+      renderLogs();
+    });
+
+    async function loadUsersList() {
+      const tbody = document.getElementById('users-tbody');
+      tbody.innerHTML = `<tr><td colspan="3" class="px-4 py-6 text-center text-slate-400">Memuatkan senarai pegawai...</td></tr>`;
+      try {
+        const res = await callAppsScript({ action: 'getUsers' });
+        if (isSuccessResponse(res) && Array.isArray(res.users)) {
+          tbody.innerHTML = res.users.map(u => `
+            <tr>
+              <td class="px-4 py-2.5 font-bold text-slate-900">${u.id}</td>
+              <td class="px-4 py-2.5 text-slate-700">${u.nama}</td>
+              <td class="px-4 py-2.5"><span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-50 text-emerald-700">${u.role}</span></td>
+            </tr>
+          `).join('');
+        } else {
+          tbody.innerHTML = `<tr><td colspan="3" class="px-4 py-6 text-center text-rose-500">${res.message || 'Gagal memuatkan.'}</td></tr>`;
+        }
+      } catch (err) {
+        tbody.innerHTML = `<tr><td colspan="3" class="px-4 py-6 text-center text-rose-500">${err.message}</td></tr>`;
+      }
+    }
+    document.getElementById('btn-refresh-users').addEventListener('click', loadUsersList);
+
+    // ===================== TUKAR PIN =====================
+    document.getElementById('btn-change-pin-open').addEventListener('click', () => {
+      document.getElementById('pin-status').classList.add('hidden');
+      document.getElementById('pin-form').reset();
+      document.getElementById('pin-modal').classList.remove('hidden');
+    });
+    document.getElementById('btn-close-pin').addEventListener('click', () => {
+      document.getElementById('pin-modal').classList.add('hidden');
+    });
+    document.getElementById('pin-form').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const statusEl = document.getElementById('pin-status');
+      statusEl.classList.remove('hidden');
+      statusEl.textContent = 'Mengemas kini PIN...';
+      statusEl.className = 'text-xs rounded-xl px-3 py-2 font-medium bg-slate-100 text-slate-700';
+
+      try {
+        const res = await callAppsScript({
+          action: 'changePin',
+          id: state.user.id,
+          oldPin: document.getElementById('old-pin').value.trim(),
+          newPin: document.getElementById('new-pin').value.trim()
+        });
+        if (isSuccessResponse(res)) {
+          statusEl.textContent = res.message || 'PIN berjaya dikemas kini.';
+          statusEl.className = 'text-xs rounded-xl px-3 py-2 font-medium bg-emerald-50 text-emerald-700';
+        } else {
+          statusEl.textContent = res.message || 'Gagal mengemas kini PIN.';
+          statusEl.className = 'text-xs rounded-xl px-3 py-2 font-medium bg-rose-50 text-rose-700';
+        }
+      } catch (err) {
+        statusEl.textContent = err.message;
+        statusEl.className = 'text-xs rounded-xl px-3 py-2 font-medium bg-rose-50 text-rose-700';
+      }
+    });
+
+    function downloadCSV(content, filename) {
+      const blob = new Blob([content], { type: 'text/csv;charset=utf-8;' });
+      const link = document.createElement('a');
+      link.href = URL.createObjectURL(blob);
+      link.download = filename;
+      link.click();
+    }
+
+    // ===================== MULA =====================
+    (async function init() {
+      await loadExternalConfigs();
+      if (state.user) {
+        enterApp();
+      }
+    })();
+  </script>
+</body>
+</html>
