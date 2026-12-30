@@ -1644,5 +1644,41 @@
             }
         };
     </script>
-</body>
+</<script>
+(async function () {
+  try {
+    const res = await fetch('./config.json', { cache: 'no-store' });
+    if (!res.ok) return;
+    const cfg = await res.json();
+    const url = (cfg.webAppUrl || '').trim();
+    if (!url.startsWith('https://')) return;
+
+    // Simpan ke kunci yang biasa digunakan pelayar / aplikasi
+    const keys = [
+      'MYSUBSTOR_WEB_APP_URL',
+      'WEB_APP_URL',
+      'webAppUrl',
+      'mysubstor_web_app_url',
+      'scriptUrl'
+    ];
+    keys.forEach((k) => {
+      if (!localStorage.getItem(k)) {
+        localStorage.setItem(k, url);
+      }
+    });
+
+    // Jika ada input URL pada skrin konfigurasi/log masuk, isikan secara automatik
+    const inputEl = document.querySelector(
+      'input[type="url"], input[id*="url" i], input[name*="url" i], input[placeholder*="exec" i]'
+    );
+    if (inputEl && !inputEl.value) {
+      inputEl.value = url;
+      inputEl.dispatchEvent(new Event('input', { bubbles: true }));
+      inputEl.dispatchEvent(new Event('change', { bubbles: true }));
+    }
+  } catch (e) {
+    // Abaikan jika config.json tiada
+  }
+})();
+</script>>
 </html>
